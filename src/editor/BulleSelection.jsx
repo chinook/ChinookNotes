@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useEditorState } from '@tiptap/react';
 import { NodeSelection } from '@tiptap/pm/state';
 import { MOD } from '../plateforme.js';
+import { alignementActif, IconeAlignement, OPTIONS_ALIGNEMENT } from './alignement.jsx';
 
 function Bouton({ titre, actif, onClick, children }) {
   return (
@@ -41,6 +42,7 @@ export default function BulleSelection({ editor }) {
         souligne: e.isActive('underline'),
         barre: e.isActive('strike'),
         code: e.isActive('code'),
+        alignement: alignementActif(e),
         h1: e.isActive('heading', { level: 1 }),
         h2: e.isActive('heading', { level: 2 }),
         h3: e.isActive('heading', { level: 3 }),
@@ -80,6 +82,12 @@ export default function BulleSelection({ editor }) {
       <Bouton titre={`Souligné (${MOD}+U)`} actif={etat.souligne} onClick={() => c().toggleUnderline().run()}><u>U</u></Bouton>
       <Bouton titre="Barré" actif={etat.barre} onClick={() => c().toggleStrike().run()}><s>S</s></Bouton>
       <Bouton titre="Code en ligne" actif={etat.code} onClick={() => c().toggleCode().run()}>{'</>'}</Bouton>
+      <span className="sep" />
+      {OPTIONS_ALIGNEMENT.map((o) => (
+        <Bouton key={o.type} titre={`${o.titre} (${MOD}+Maj+${o.raccourci})`} actif={etat.alignement === o.type} onClick={() => c().definirAlignement(o.type).run()}>
+          <IconeAlignement type={o.type} />
+        </Bouton>
+      ))}
       <span className="sep" />
       <Bouton titre="Texte normal" onClick={() => c().setParagraph().run()}>T</Bouton>
       <Bouton titre="Titre 1" actif={etat.h1} onClick={() => c().toggleHeading({ level: 1 }).run()}>H1</Bouton>

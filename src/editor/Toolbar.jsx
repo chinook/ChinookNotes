@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { MOD } from '../plateforme.js';
+import { alignementActif, IconeAlignement, OPTIONS_ALIGNEMENT } from './alignement.jsx';
 
 function Bouton({ editor, titre, actif, onClick, children, desactive }) {
   return (
@@ -48,6 +49,18 @@ export default function Toolbar({ editor, onImages }) {
       <Bouton titre={`Souligné (${MOD}+U)`} actif={editor.isActive('underline')} onClick={() => chaine().toggleUnderline().run()}><u>U</u></Bouton>
       <Bouton titre="Barré" actif={editor.isActive('strike')} onClick={() => chaine().toggleStrike().run()}><s>S</s></Bouton>
       <Bouton titre="Code en ligne" actif={editor.isActive('code')} onClick={() => chaine().toggleCode().run()}>{'</>'}</Bouton>
+
+      <span className="sep" />
+      {OPTIONS_ALIGNEMENT.map((o) => (
+        <Bouton
+          key={o.type}
+          titre={`${o.titre} (${MOD}+Maj+${o.raccourci})`}
+          actif={alignementActif(editor) === o.type}
+          onClick={() => chaine().definirAlignement(o.type).run()}
+        >
+          <IconeAlignement type={o.type} />
+        </Bouton>
+      ))}
 
       <span className="sep" />
       <Bouton titre="Liste à puces" actif={editor.isActive('bulletList')} onClick={() => chaine().toggleBulletList().run()}>• Liste</Bouton>

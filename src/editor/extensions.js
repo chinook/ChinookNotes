@@ -10,6 +10,7 @@ import { createLowlight, common } from 'lowlight';
 import { Callout } from './Callout.js';
 import { LiensPages } from './liensPages.js';
 import { RechercheDansPage } from './rechercheDansPage.js';
+import { Alignement } from './alignement.jsx';
 
 const lowlight = createLowlight(common);
 
@@ -39,6 +40,7 @@ export function creerExtensions({ onMathClick, iconeLien }) {
     Callout,
     LiensPages.configure({ icone: iconeLien }),
     RechercheDansPage,
+    Alignement,
   ];
 }
 
