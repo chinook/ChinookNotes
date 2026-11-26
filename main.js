@@ -7,8 +7,8 @@ const db = require('./db');
 // Barre de titre : les boutons réduire / agrandir / fermer restent ceux de Windows, aux couleurs du thème
 const HAUTEUR_BARRE = 36;
 const COULEURS_BARRE = {
-  clair: { color: '#f7f6f3', symbolColor: '#37352f', height: HAUTEUR_BARRE },
-  sombre: { color: '#202020', symbolColor: '#e6e6e4', height: HAUTEUR_BARRE },
+  clair: { color: '#ded2c6', symbolColor: '#0f2548', height: HAUTEUR_BARRE },
+  sombre: { color: '#0b1c38', symbolColor: '#e8ded4', height: HAUTEUR_BARRE },
 };
 
 function createWindow() {
@@ -195,7 +195,7 @@ ipcMain.handle('export:pdf', async (event, html, chemin) => {
       preferCSSPageSize: true,
       displayHeaderFooter: true,
       headerTemplate: '<span></span>',
-      footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#787774"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
+      footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#47587a"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
     });
     fs.writeFileSync(chemin, pdf);
   } finally {

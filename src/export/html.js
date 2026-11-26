@@ -71,25 +71,25 @@ export function docVersHtml(doc, ctx) {
 const STYLE = `
   @page { size: A4; margin: 16mm 14mm; }
   * { box-sizing: border-box; }
-  body { font: 14px/1.6 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #37352f; max-width: 820px; margin: 0 auto; padding: 24px; }
+  body { font: 14px/1.6 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #0f2548; max-width: 820px; margin: 0 auto; padding: 24px; }
   h1, h2, h3, h4 { line-height: 1.25; break-after: avoid; }
   h1 { font-size: 1.9em; margin: 1.2em 0 .4em; } h2 { font-size: 1.5em; margin: 1.1em 0 .3em; } h3 { font-size: 1.2em; margin: 1em 0 .3em; }
   p { margin: .5em 0; }
-  a { color: #2383e2; }
-  hr { border: none; border-top: 1px solid #e9e9e7; margin: 1.2em 0; }
-  code { background: #ebeae6; border-radius: 4px; padding: 1px 5px; font: .88em Consolas, 'Courier New', monospace; }
-  pre { background: #f7f6f3; border: 1px solid #e9e9e7; border-radius: 6px; padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid-page; }
+  a { color: #0f2548; }
+  hr { border: none; border-top: 1px solid #cfc1b3; margin: 1.2em 0; }
+  code { background: #e8ded4; border-radius: 4px; padding: 1px 5px; font: .88em Consolas, 'Courier New', monospace; }
+  pre { background: #f4efea; border: 1px solid #cfc1b3; border-radius: 6px; padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid-page; }
   pre code { background: none; padding: 0; font-size: 12px; line-height: 1.5; }
   .hljs-comment, .hljs-quote { color: #8a8f98; font-style: italic; }
   .hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type { color: #c0392b; }
   .hljs-string, .hljs-title, .hljs-attr { color: #1a7f5a; }
   .hljs-number, .hljs-literal, .hljs-meta { color: #b9770e; }
   .hljs-function, .hljs-name { color: #2471a3; }
-  blockquote { margin: .6em 0; padding-left: 14px; border-left: 3px solid #37352f; }
+  blockquote { margin: .6em 0; padding-left: 14px; border-left: 3px solid #0f2548; }
   table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: .8em 0; }
   tr { break-inside: avoid; }
-  th, td { border: 1px solid #e0dfdb; padding: 5px 9px; vertical-align: top; overflow-wrap: anywhere; }
-  th { background: #f7f6f3; text-align: left; }
+  th, td { border: 1px solid #cfc1b3; padding: 5px 9px; vertical-align: top; overflow-wrap: anywhere; }
+  th { background: #f4efea; text-align: left; }
   td p, th p { margin: 0; }
   img { max-width: 100%; height: auto; }
   img.emoji-export { width: 1em; height: 1em; vertical-align: -0.12em; }
@@ -97,7 +97,7 @@ const STYLE = `
   ul[data-type="taskList"] li { display: flex; gap: 8px; }
   ul[data-type="taskList"] li > div { flex: 1; }
   ul, ol { padding-left: 1.6em; margin: .4em 0; }
-  div[data-callout] { position: relative; background: #f7f6f3; border: 1px solid #e9e9e7; border-radius: 6px; padding: 10px 14px 10px 42px; margin: .7em 0; break-inside: avoid-page; }
+  div[data-callout] { position: relative; background: #f4efea; border: 1px solid #cfc1b3; border-radius: 6px; padding: 10px 14px 10px 42px; margin: .7em 0; break-inside: avoid-page; }
   div[data-callout]::before { content: attr(data-icone); position: absolute; left: 13px; top: 10px; }
   details { margin: .5em 0; } summary { cursor: pointer; font-weight: 500; }
   .math-bloc { text-align: center; margin: .8em 0; }
