@@ -11,14 +11,18 @@ rangées dans un fichier sur l'ordinateur, sans compte ni serveur.
 ## Fonctionnalités
 
 - **Pages imbriquées** : une arborescence dans la barre latérale, avec glisser-déposer pour réorganiser, icônes et couvertures.
-- **Éditeur à blocs** : titres, listes, tâches, citations, callouts, blocs repliables, tableaux, code coloré, images, équations (LaTeX).
-- **Bases de données** : tableaux et vues Kanban dont les lignes sont des pages.
+- **Éditeur à blocs** : titres, listes, tâches, citations, callouts, blocs repliables, tableaux, code coloré, images, équations (LaTeX), alignement du texte et menu à la sélection.
+- **Sommaire** : les titres de la page, au bord droit, pour aller d'une section à l'autre.
+- **Bases de données** : tableaux et vues Kanban dont les lignes sont des pages, avec filtres, tri et export CSV des lignes affichées.
 - **Plusieurs pages à l'écran** : glisser une page de la barre latérale vers le bord d'un volet pour l'ouvrir à côté (gauche, droite, haut, bas), comme dans VS Code. Les séparateurs se déplacent, jusqu'à 4 volets.
 - **Liens entre pages** affichés avec l'icône de la page visée.
 - **Recherche** : plein texte dans toutes les pages (Ctrl + K) et recherche d'un mot dans la page ouverte (Ctrl + F).
 - **Modèles de pages**, **corbeille** avec restauration, **historique** précédent / suivant (boutons de la souris, Alt + flèches).
+- **Annuler / refaire** (Ctrl + Z, Ctrl + Y) les actions sur les pages, les lignes et les cellules.
 - **Export** en Markdown, HTML ou PDF, et **import** d'exports Notion.
-- **Apparence** : thème clair ou sombre, choix de la police, zoom (Ctrl + molette), largeur des pages réglable.
+- **Apparence** : thème clair ou sombre, choix de la police, zoom (Ctrl + molette, Ctrl + + / - / 0), largeur des pages réglable, barre latérale qu'on peut cacher (Ctrl + \).
+- **Raccourcis clavier** : la liste complète est dans Réglages → « Raccourcis clavier ».
+- **Permissions des membres** (aperçu seulement) : l'interface des rôles existe, mais sans serveur le rôle est simulé et rien n'est enregistré ni protégé.
 
 ## Technologies
 
@@ -49,4 +53,4 @@ L'installateur est écrit dans `release/`.
 
 ## Importer une documentation Notion
 
-Bouton ⚙ Réglages → « Importer… », puis choisir un dossier contenant des exports Markdown de Notion (avec leurs `.csv` pour les bases).
+Bouton ⚙ Réglages → « Outils » → « Importer… », puis choisir un dossier contenant des exports Markdown de Notion (avec leurs `.csv` pour les bases).
