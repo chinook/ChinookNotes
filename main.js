@@ -70,6 +70,7 @@ ipcMain.handle('pages:rechercher', (event, requete) => db.rechercher(requete));
 ipcMain.handle('pages:lire', (event, id) => db.lirePage(id));
 ipcMain.handle('pages:creer', (event, parentId, titre) => db.creerPage(parentId, titre));
 ipcMain.handle('pages:creer-base', (event, parentId, titre, icone, schema) => db.creerBase(parentId, titre, icone, schema));
+ipcMain.handle('pages:convertir-base', (event, id, schema) => db.convertirEnBase(id, schema));
 ipcMain.handle('pages:modifier', (event, id, champs) => db.modifierPage(id, champs));
 ipcMain.handle('pages:deplacer', (event, id, parentId, position) => db.deplacerPage(id, parentId, position));
 ipcMain.handle('pages:supprimer', (event, id) => db.supprimerPage(id));

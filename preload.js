@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('api', {
     lirePage: (id) => ipcRenderer.invoke('pages:lire', id),
     creerPage: (parentId, titre) => ipcRenderer.invoke('pages:creer', parentId, titre),
     creerBase: (parentId, titre, icone, schema) => ipcRenderer.invoke('pages:creer-base', parentId, titre, icone, schema),
+    convertirEnBase: (id, schema) => ipcRenderer.invoke('pages:convertir-base', id, schema),
     modifierPage: (id, champs) => ipcRenderer.invoke('pages:modifier', id, champs),
     deplacerPage: (id, parentId, position) => ipcRenderer.invoke('pages:deplacer', id, parentId, position),
     supprimerPage: (id) => ipcRenderer.invoke('pages:supprimer', id),

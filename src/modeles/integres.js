@@ -142,7 +142,7 @@ export const MODELES_BASES = [
   {
     id: 'base-vide',
     nom: 'Base de données',
-    description: 'Table et Kanban, avec Statut et Date',
+    description: 'Table, Kanban, Calendrier et Gantt, avec Statut et Date',
     icone: '🗃️',
     base: { titrePage: 'Nouvelle base de données', schema: () => schemaVide() },
   },
@@ -180,6 +180,53 @@ export const MODELES_BASES = [
         ],
         vue: 'table', groupe: null, tri: { col: 'titre', sens: 1 },
       }),
+    },
+  },
+  {
+    id: 'base-calendrier',
+    nom: 'Calendrier de l\'équipe',
+    description: 'Réunions, fabrication, évènements lucratifs, compétitions',
+    icone: '📅',
+    base: {
+      titrePage: 'Calendrier de l\'équipe',
+      schema: () => {
+        const debut = col('Date', 'date');
+        const fin = col('Fin', 'date');
+        const type = col('Type', 'select', [
+          option('Réunion', 'bleu'), option('Fabrication', 'orange'), option('Évènement lucratif', 'vert'),
+          option('Compétition', 'rouge'), option('Essai', 'violet'), option('Autre', 'gris'),
+        ]);
+        return {
+          colonnes: [type, debut, fin, col('Lieu', 'texte'), col('Responsable', 'texte')],
+          vue: 'calendrier', groupe: null, tris: [{ id: nouvelId(), col: debut.id, sens: 1 }],
+          dates: { debut: debut.id, fin: fin.id, couleur: type.id },
+        };
+      },
+    },
+  },
+  {
+    id: 'base-gantt',
+    nom: 'Échéancier (Gantt)',
+    description: 'Tâches avec début, fin, équipe et statut, en diagramme de Gantt',
+    icone: '📊',
+    base: {
+      titrePage: 'Échéancier',
+      schema: () => {
+        const debut = col('Début', 'date');
+        const fin = col('Fin', 'date');
+        const equipe = col('Équipe', 'select', [
+          option('Mécanique', 'orange'), option('Électrique', 'jaune'), option('Logiciel', 'bleu'),
+          option('Aérodynamique', 'violet'), option('Administration', 'gris'),
+        ]);
+        return {
+          colonnes: [
+            col('Statut', 'select', [option('À faire', 'gris'), option('En cours', 'bleu'), option('Terminé', 'vert'), option('Bloqué', 'rouge')]),
+            equipe, debut, fin, col('Responsable', 'texte'),
+          ],
+          vue: 'gantt', groupe: null, tris: [], echelle: 'semaine',
+          dates: { debut: debut.id, fin: fin.id, couleur: equipe.id },
+        };
+      },
     },
   },
 ];

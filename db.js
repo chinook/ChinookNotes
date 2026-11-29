@@ -194,6 +194,12 @@ function creerBase(parentId, titre, icone, schema) {
     return lirePage(page.id);
 }
 
+// Une page encore vide devient une base (calendrier, Gantt…) sans changer de place dans l'arborescence
+function convertirEnBase(id, schema) {
+    db.prepare("UPDATE pages SET type = 'base', schema = ?, modifie_le = ? WHERE id = ? AND type = 'page'").run(schema, maintenant(), id);
+    return lirePage(id);
+}
+
 const CHAMPS_MODIFIABLES = ['titre', 'icone', 'couverture', 'contenu', 'favori', 'schema', 'proprietes'];
 
 function modifierPage(id, champs) {
@@ -426,6 +432,7 @@ module.exports = {
     rechercher,
     creerPage,
     creerBase,
+    convertirEnBase,
     modifierPage,
     deplacerPage,
     supprimerPage,

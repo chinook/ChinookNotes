@@ -324,6 +324,7 @@ export default function App() {
         peutRetour={peutRetour}
         peutAvance={peutAvance}
         onApercuLigne={setApercuId}
+        onModeles={() => setSelecteurOuvert(true)}
       />
     );
   }

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import Table from './Table.jsx';
 import Kanban from './Kanban.jsx';
+import Calendrier from './Calendrier.jsx';
+import Gantt from './Gantt.jsx';
+import { reglagesDates } from './dates.js';
 import ColonneDialog from './ColonneDialog.jsx';
 import Filtres from './Filtres.jsx';
 import ColonnesVisibles from './ColonnesVisibles.jsx';
-import { COLONNE_NOM, lireProprietes, lireSchema, lignesAffichees, nouvelId, versCsv } from './types.js';
+import { COLONNE_NOM, TYPES, lireProprietes, lireSchema, lignesAffichees, nouvelId, versCsv } from './types.js';
 import { actionCorbeille, actionCreation, actionModification, enregistrer } from '../historiqueActions.js';
 
 // base : la page de type « base » ; lignes : ses pages enfants ; onChange : recharger la liste des pages
@@ -19,6 +22,8 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
   const colonnesSelect = schema.colonnes.filter((c) => c.type === 'select');
   const groupeCol = colonnesSelect.find((c) => c.id === schema.groupe) ?? colonnesSelect[0] ?? null;
   const affichees = lignesAffichees(lignes, schema, filtre, { montrerMasquees: voirMasquees });
+  const dates = reglagesDates(schema);
+  const vueDatee = schema.vue === 'calendrier' || schema.vue === 'gantt';
   const idsMasquees = (schema.lignesMasquees || []).filter((id) => lignes.some((l) => l.id === id));
 
   const afficherMessage = (texte) => { setMessage(texte); setTimeout(() => setMessage(null), 3500); };
@@ -54,6 +59,24 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
       await window.api.modifierPage(ligne.id, { proprietes: apres });
       if (avant !== apres) enregistrer(actionModification(ligne.id, 'modification de cellule', { proprietes: avant }, { proprietes: apres }));
       await onChange();
+    },
+    // Plusieurs propriétés d'un coup (début et fin d'un évènement déplacé) : une seule action à annuler
+    async majValeurs(ligne, changements) {
+      const valeurs = { ...lireProprietes(ligne.proprietes) };
+      for (const [colId, valeur] of Object.entries(changements)) {
+        if (valeur === null || valeur === undefined) delete valeurs[colId]; else valeurs[colId] = valeur;
+      }
+      const avant = ligne.proprietes ?? '{}';
+      const apres = JSON.stringify(valeurs);
+      if (avant === apres) return;
+      await window.api.modifierPage(ligne.id, { proprietes: apres });
+      enregistrer(actionModification(ligne.id, 'modification des dates', { proprietes: avant }, { proprietes: apres }));
+      await onChange();
+    },
+    // Ajoute une colonne Date (ex. « Fin ») et la prend comme réglage des vues datées
+    async ajouterColonneDate(nom, role) {
+      const col = { id: nouvelId(), nom, type: 'date' };
+      await actions.majSchema({ ...schema, colonnes: [...schema.colonnes, col], dates: { ...schema.dates, [role]: col.id } });
     },
     async supprimerLigne(ligne) {
       // récupérable depuis la corbeille : pas de confirmation
@@ -130,6 +153,8 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
     },
   };
 
+  const majDates = (champs) => actions.majSchema({ ...schema, dates: { ...schema.dates, ...champs } });
+
   async function validerColonne(colonne) {
     const existe = schema.colonnes.some((c) => c.id === colonne.id);
     const colonnes = existe ? schema.colonnes.map((c) => (c.id === colonne.id ? colonne : c)) : [...schema.colonnes, colonne];
@@ -155,7 +180,7 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
     <div className="base">
       <div className="base-barre">
         <div className="base-vues">
-          {[['table', '▦ Table'], ['kanban', '▥ Kanban']].map(([id, nom]) => (
+          {[['table', '▦ Table'], ['kanban', '▥ Kanban'], ['calendrier', '📅 Calendrier'], ['gantt', '▤ Gantt']].map(([id, nom]) => (
             <button key={id} className={'base-vue' + (schema.vue === id ? ' actif' : '')} onClick={() => actions.majSchema({ ...schema, vue: id })}>{nom}</button>
           ))}
         </div>
@@ -166,6 +191,35 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
               {colonnesSelect.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
             </select>
           </label>
+        )}
+        {vueDatee && dates.debut && (
+          <>
+            <label className="base-groupe">
+              {schema.vue === 'gantt' ? 'Début' : 'Date'}
+              <select value={dates.debut.id} onChange={(e) => majDates({ debut: e.target.value })}>
+                {dates.colsDate.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+              </select>
+            </label>
+            <label className="base-groupe">
+              Fin
+              <select value={dates.fin?.id ?? ''} onChange={(e) => majDates({ fin: e.target.value })}>
+                <option value="">Aucune (un jour)</option>
+                {dates.colsDate.filter((c) => c.id !== dates.debut.id).map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+              </select>
+            </label>
+            {dates.colsSelect.length > 0 && (
+              <label className="base-groupe">
+                Couleur
+                <select value={dates.couleur?.id ?? ''} onChange={(e) => majDates({ couleur: e.target.value })}>
+                  <option value="">Aucune</option>
+                  {dates.colsSelect.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+                </select>
+              </label>
+            )}
+            {!dates.fin && dates.colsDate.length === 1 && (
+              <button className="base-outil" onClick={() => actions.ajouterColonneDate('Fin', 'fin')} title="Ajouter une colonne Date pour la fin">+ Date de fin</button>
+            )}
+          </>
         )}
         <span style={{ flex: 1 }} />
         {message && <span className="aide">{message}</span>}
@@ -182,7 +236,7 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
         )}
         <button className="base-outil" onClick={exporterCsv} title="Exporter ce qui est affiché en CSV">⤓ CSV</button>
         <input className="champ base-filtre" value={filtre} placeholder="Rechercher…" onChange={(e) => setFiltre(e.target.value)} />
-        <button className="primaire base-nouvelle" onClick={() => actions.creerLigne({})}>+ Nouvelle</button>
+        <button className="primaire base-nouvelle" onClick={() => actions.creerLigne(vueDatee && dates.debut ? { [dates.debut.id]: new Date().toLocaleDateString('fr-CA') } : {})}>+ Nouvelle</button>
       </div>
 
       {schema.vue === 'table' && <Table schema={schema} lignes={affichees} actions={actions} />}
@@ -193,6 +247,17 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
         <div className="base-vide">
           <p>Le Kanban range les lignes selon une colonne de type « Sélection ».</p>
           <button onClick={actions.nouvelleColonne}>Ajouter une colonne</button>
+        </div>
+      ))}
+
+      {vueDatee && (dates.debut ? (
+        schema.vue === 'calendrier'
+          ? <Calendrier lignes={affichees} reglages={dates} actions={actions} />
+          : <Gantt lignes={affichees} reglages={dates} actions={actions} trie={(schema.tris || []).length > 0} echelle={schema.echelle} onEchelle={(echelle) => actions.majSchema({ ...schema, echelle })} />
+      ) : (
+        <div className="base-vide">
+          <p>{schema.vue === 'calendrier' ? 'Le calendrier' : 'Le Gantt'} place les lignes selon une colonne de type « {TYPES.find((t) => t.id === 'date').nom} ».</p>
+          <button onClick={() => actions.ajouterColonneDate(schema.vue === 'gantt' ? 'Début' : 'Date', 'debut')}>Ajouter une colonne Date</button>
         </div>
       ))}
 

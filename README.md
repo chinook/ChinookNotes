@@ -13,7 +13,9 @@ rangées dans un fichier sur l'ordinateur, sans compte ni serveur.
 - **Pages imbriquées** : une arborescence dans la barre latérale, avec glisser-déposer pour réorganiser, icônes et couvertures.
 - **Éditeur à blocs** : titres, listes, tâches, citations, callouts, blocs repliables, tableaux, code coloré, images, équations (LaTeX), alignement du texte et menu à la sélection.
 - **Sommaire** : les titres de la page, au bord droit, pour aller d'une section à l'autre.
-- **Bases de données** : tableaux et vues Kanban dont les lignes sont des pages, avec filtres, tri et export CSV des lignes affichées.
+- **Bases de données** : vues Table, Kanban, Calendrier et Gantt dont les lignes sont des pages, avec filtres, tri et export CSV des lignes affichées.
+- **Calendrier de l'équipe** (modèle de base) : réunions, fabrication, évènements lucratifs, compétitions, en vue mois. Double-clic sur un jour pour créer un évènement, glisser pour le déplacer ; les évènements de plusieurs jours (Date → Fin) s'étendent sur le calendrier.
+- **Échéancier / diagramme de Gantt** (modèle de base) : une barre par tâche, du début à la fin, colorée selon l'équipe ou le statut. On glisse la barre pour la déplacer et ses bords pour changer les dates ; échelle jours, semaines ou mois, avec la ligne d'aujourd'hui.
 - **Plusieurs pages à l'écran** : glisser une page de la barre latérale vers le bord d'un volet pour l'ouvrir à côté (gauche, droite, haut, bas), comme dans VS Code. Les séparateurs se déplacent, jusqu'à 4 volets.
 - **Liens entre pages** affichés avec l'icône de la page visée.
 - **Recherche** : plein texte dans toutes les pages (Ctrl + K) et recherche d'un mot dans la page ouverte (Ctrl + F).

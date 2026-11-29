@@ -41,7 +41,7 @@ export default function ApercuPage({ id, pages, largeur, onLargeurFin, onChange,
       <div className="apercu-entete">
         <button onClick={() => onOuvrirPage(id)} title="Ouvrir cette page en plein écran">↗ Ouvrir en pleine page</button>
         <span style={{ flex: 1 }} />
-        <button onClick={onFermer} title="Fermer (Échap)">✕</button>
+        <button className="apercu-fermer" onClick={onFermer} title="Fermer (Échap)">✕</button>
       </div>
       <div className="apercu-corps">
         <PageView

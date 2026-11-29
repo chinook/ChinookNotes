@@ -9,10 +9,22 @@ import Icone from './emoji/Icone.jsx';
 import EmojiPicker from './emoji/EmojiPicker.jsx';
 import { lignesModification } from './menus.js';
 import LargeurPage from './LargeurPage.jsx';
+import { MODELES_BASES } from './modeles/integres.js';
 
 const DELAI_SAUVEGARDE = 500;
 
-export default function PageView({ id, chemin, onSelect, onChange, onExporter, meta, lignes, baseParente, largeurEnregistree, onApercuLargeur, onAppliquerLargeur, onEmojisChange, onRetour, onAvance, peutRetour, peutAvance, onApercuLigne, apercu = false, actif = true }) {
+// Aucun texte ni bloc (un seul paragraphe vide compte comme vide)
+function contenuVide(contenu) {
+  if (!contenu) return true;
+  try {
+    const blocs = JSON.parse(contenu).content || [];
+    return blocs.length === 0 || (blocs.length === 1 && blocs[0].type === 'paragraph' && !blocs[0].content?.length);
+  } catch {
+    return false;
+  }
+}
+
+export default function PageView({ id, chemin, onSelect, onChange, onExporter, meta, lignes, baseParente, largeurEnregistree, onApercuLargeur, onAppliquerLargeur, onEmojisChange, onRetour, onAvance, peutRetour, peutAvance, onApercuLigne, onModeles, apercu = false, actif = true }) {
   const [page, setPage] = useState(null);
   const [couvertureOuverte, setCouvertureOuverte] = useState(false);
   const [modeleOuvert, setModeleOuvert] = useState(false);
@@ -59,7 +71,22 @@ export default function PageView({ id, chemin, onSelect, onChange, onExporter, m
     return () => observateur.disconnect();
   }, [page?.titre, !!page]);
 
+  // Page toute neuve : on propose d'en faire un calendrier, un Gantt ou une autre base, comme dans Notion
+  async function devenirBase(modele) {
+    clearTimeout(minuterie.current);
+    const champs = { ...enAttente.current };
+    enAttente.current = {};
+    if (!page.titre && !champs.titre) champs.titre = modele.base.titrePage;
+    if (!page.icone && !champs.icone) champs.icone = modele.icone;
+    await window.api.modifierPage(id, champs);
+    setPage((p) => ({ ...p, ...champs }));
+    await window.api.convertirEnBase(id, JSON.stringify(modele.base.schema()));
+    await onChange();
+  }
+
   if (!page) return null;
+
+  const pageVide = !apercu && meta.type !== 'base' && !baseParente && (lignes?.length ?? 0) === 0 && contenuVide(page.contenu);
 
   return (
     <div className="page">
@@ -112,6 +139,15 @@ export default function PageView({ id, chemin, onSelect, onChange, onExporter, m
           <BaseView base={meta} lignes={lignes} onChange={onChange} onOuvrir={onSelect} onApercu={onApercuLigne} />
         ) : (
           <>
+            {pageVide && (
+              <div className="commencer-avec">
+                <span className="aide">Commencer avec :</span>
+                {MODELES_BASES.filter((m) => ['base-calendrier', 'base-gantt', 'base-vide'].includes(m.id)).map((m) => (
+                  <button key={m.id} onClick={() => devenirBase(m)} title={m.description}><Icone valeur={m.icone} /> {m.nom}</button>
+                ))}
+                {onModeles && <button onClick={onModeles}>📋 Autres modèles…</button>}
+              </div>
+            )}
             {baseParente && (
               <ProprietesLigne base={baseParente} proprietes={page.proprietes} onChange={(proprietes) => modifier({ proprietes })} />
             )}

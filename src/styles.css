@@ -953,9 +953,10 @@ body.redimensionnement * { cursor: col-resize !important; }
 }
 
 /* ===== Volet d'aperçu d'une ligne (à droite) ===== */
+/* Il commence sous la barre de titre, sinon celle-ci cache son en-tête (et le bouton ✕) */
 .apercu {
   position: fixed;
-  top: 0;
+  top: 36px;
   right: 0;
   bottom: 0;
   z-index: 15;
@@ -965,10 +966,13 @@ body.redimensionnement * { cursor: col-resize !important; }
   border-left: 1px solid var(--bordure);
   box-shadow: -8px 0 28px rgba(0, 0, 0, 0.18);
 }
+:root[data-plateforme='darwin'] .apercu { top: 0; }
 .apercu-poignee { position: absolute; top: 0; bottom: 0; left: -3px; width: 7px; cursor: col-resize; z-index: 2; }
 .apercu-poignee:hover, body.redimensionnement .apercu-poignee { background: linear-gradient(to right, transparent 2px, var(--accent) 2px, var(--accent) 4px, transparent 4px); }
 .apercu-entete { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--bordure); }
+.apercu-entete { background: var(--fond-sidebar); }
 .apercu-entete button { padding: 4px 10px; border: 1px solid var(--bordure); }
+.apercu-fermer { font-size: 15px; line-height: 1; }
 .apercu-entete button:hover { background: var(--survol); }
 .apercu-corps { flex: 1; overflow-y: auto; }
 
@@ -1076,3 +1080,97 @@ th.cible-colonne { box-shadow: inset 3px 0 0 var(--accent); }
 
 .colonne-visible { display: flex; align-items: center; gap: 8px; padding: 3px 2px; cursor: pointer; }
 .colonne-visible.desactive { color: var(--texte-doux); cursor: default; }
+
+/* ===== Vue Calendrier ===== */
+.cal-entete { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.cal-titre { margin: 0 0 0 8px; font-size: 18px; font-weight: 600; text-transform: capitalize; }
+.cal-legende { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--texte-doux); }
+.cal-legende-item { display: inline-flex; align-items: center; gap: 5px; }
+.cal-point { flex: none; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--rgb)); }
+.cal-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-left: 1px solid var(--bordure); border-top: 1px solid var(--bordure); border-radius: 6px; overflow: hidden; }
+.cal-jour-nom { padding: 6px 8px; font-size: 12px; color: var(--texte-doux); background: var(--fond-sidebar); border-right: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); text-transform: capitalize; }
+.cal-case { min-height: 108px; padding: 4px 0 6px; border-right: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cal-case.fds { background: rgba(124, 148, 184, 0.06); }
+.cal-case.hors-mois { background: rgba(0, 0, 0, 0.035); }
+:root[data-theme='sombre'] .cal-case.hors-mois { background: rgba(0, 0, 0, 0.18); }
+.cal-case.hors-mois .cal-num { opacity: 0.45; }
+.cal-case.survol { background: rgba(124, 148, 184, 0.25); box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-case.ouverte { min-height: 0; }
+.cal-case-haut { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 2px; }
+.cal-num { font-size: 12px; color: var(--texte-doux); min-width: 22px; height: 22px; display: inline-grid; place-content: center; border-radius: 11px; padding: 0 4px; }
+.cal-case.auj .cal-num { background: var(--accent); color: var(--sur-accent); font-weight: 600; }
+.cal-ajout { width: 20px; height: 20px; padding: 0; line-height: 1; color: var(--texte-doux); opacity: 0; }
+.cal-case:hover .cal-ajout { opacity: 1; }
+.cal-ajout:hover { background: var(--survol); color: var(--texte); }
+.cal-evt {
+  margin: 0 5px; padding: 2px 7px; font-size: 12px; line-height: 17px; border-radius: 4px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(var(--rgb), 0.22); box-shadow: inset 3px 0 0 rgb(var(--rgb));
+}
+.cal-evt:hover { background: rgba(var(--rgb), 0.36); }
+.cal-evt.long { background: rgba(var(--rgb), 0.5); box-shadow: none; font-weight: 500; }
+.cal-evt.long:hover { background: rgba(var(--rgb), 0.65); }
+.cal-evt.suite-avant { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cal-evt.suite-apres { margin-right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.cal-evt.glisse { opacity: 0.4; }
+.cal-evt.libre { margin: 0; display: inline-block; max-width: 220px; }
+.cal-plus { margin: 0 5px; padding: 1px 6px; font-size: 12px; text-align: left; color: var(--texte-doux); }
+.cal-plus:hover { background: var(--survol); color: var(--texte); }
+.cal-sans-date { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.cal-astuce { margin-top: 10px; font-size: 12px; }
+
+/* ===== Vue Gantt ===== */
+.gantt { overflow: auto; max-height: 70vh; border: 1px solid var(--bordure); border-radius: 6px; user-select: none; }
+.gantt-contenu { position: relative; min-width: 100%; }
+.gantt-tete { display: flex; position: sticky; top: 0; z-index: 6; background: var(--fond-sidebar); border-bottom: 1px solid var(--bordure); }
+.gantt-nom {
+  flex: none; width: var(--nom); position: sticky; left: 0; z-index: 4; display: flex; align-items: center; gap: 8px;
+  padding: 0 10px; background: var(--fond); border-right: 1px solid var(--bordure); cursor: pointer; min-width: 0; font-size: 14px; text-align: left;
+}
+.gantt-coin { background: var(--fond-sidebar); color: var(--texte-doux); font-size: 12px; cursor: default; z-index: 7; }
+.gantt-nom-texte { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gantt-nom-dates { flex: none; font-size: 11px; color: var(--texte-doux); }
+.gantt-ligne:hover .gantt-nom { background: var(--survol); }
+.gantt-ligne.masquee { opacity: 0.5; }
+.gantt-echelle { position: relative; }
+.gantt-mois, .gantt-graduations { position: relative; height: 24px; }
+.gantt-mois > div, .gantt-graduations > div { position: absolute; top: 0; bottom: 0; overflow: hidden; white-space: nowrap; }
+.gantt-mois > div { border-left: 1px solid var(--bordure); font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.gantt-mois > div > span { position: sticky; left: calc(var(--nom) + 6px); padding: 0 6px; line-height: 24px; }
+.gantt-graduations { border-top: 1px solid var(--bordure); }
+.gantt-graduations > div { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; line-height: 1.1; color: var(--texte-doux); }
+.gantt-graduations small { font-size: 9px; opacity: 0.7; }
+.gantt-graduations > div.auj { color: var(--sur-accent); background: var(--accent); border-radius: 4px; font-weight: 600; }
+.gantt-corps { position: relative; }
+.gantt-fond { position: absolute; top: 0; bottom: 0; left: var(--nom); pointer-events: none; z-index: 0; }
+.gantt-fds { position: absolute; top: 0; bottom: 0; background: rgba(124, 148, 184, 0.1); }
+.gantt-trait { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--bordure); }
+.gantt-trait.leger { opacity: 0.45; }
+.gantt-auj { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #d44c47; z-index: 2; }
+.gantt-ligne { display: flex; height: 36px; border-bottom: 1px solid rgba(124, 148, 184, 0.18); position: relative; }
+.gantt-piste { position: relative; z-index: 1; }
+.gantt-piste.a-planifier { cursor: copy; }
+.gantt-barre {
+  position: absolute; top: 7px; height: 22px; border-radius: 5px; cursor: grab; touch-action: none;
+  background: rgba(var(--rgb), 0.55); box-shadow: inset 0 0 0 1px rgba(var(--rgb), 0.9);
+}
+.gantt-barre:hover { background: rgba(var(--rgb), 0.72); }
+.gantt-barre.saisie { cursor: grabbing; background: rgba(var(--rgb), 0.8); z-index: 3; }
+.gantt-barre.jalon { width: 14px !important; height: 14px; top: 11px; margin-left: -4px; border-radius: 2px; transform: rotate(45deg); }
+.gantt-barre.jalon .gantt-barre-texte { transform: rotate(-45deg); transform-origin: left top; left: 16px; top: 8px; }
+.gantt-barre.fantome { pointer-events: none; background: rgba(var(--rgb), 0.18); box-shadow: inset 0 0 0 1px rgba(var(--rgb), 0.6); border: 1px dashed rgba(var(--rgb), 0.9); }
+.gantt-barre-texte { position: absolute; left: calc(100% + 6px); top: 0; line-height: 22px; font-size: 12px; white-space: nowrap; pointer-events: none; color: var(--texte); }
+.gantt-poignee { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; z-index: 1; }
+.gantt-poignee.debut { left: -2px; }
+.gantt-poignee.fin { right: -2px; }
+.gantt-barre:hover .gantt-poignee::after { content: ''; position: absolute; top: 5px; bottom: 5px; left: 3px; width: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.85); }
+.gantt-ajout { color: var(--texte-doux); border: none; border-radius: 0; font: inherit; font-size: 14px; }
+.gantt-ajout:hover { color: var(--texte); }
+.cal-evt.long:not(.suite-avant), .cal-evt.long.debut-semaine { overflow: visible; position: relative; z-index: 1; }
+.cal-evt-texte { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Page neuve : raccourcis vers les bases (calendrier, Gantt…) */
+.commencer-avec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.commencer-avec button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--bordure); border-radius: 6px; color: var(--texte-doux); font-size: 13px; }
+.commencer-avec button:hover { background: var(--survol); color: var(--texte); }
+.commencer-avec .icone, .commencer-avec img { width: 16px; height: 16px; }
