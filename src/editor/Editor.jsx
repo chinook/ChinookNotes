@@ -20,7 +20,7 @@ function listerTitres(doc) {
   return titres;
 }
 
-// Le conteneur qui défile autour d'un élément (le volet), pour suivre la section affichée
+// Le conteneur qui défile autour d'un élément, pour suivre la section affichée
 function trouverDefilement(el) {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const o = getComputedStyle(p).overflowY;
@@ -37,7 +37,7 @@ function lireImage(fichier) {
   });
 }
 
-export default function Editor({ contenu, onChange, onNavigate, chercher = false, sommaire = false }) {
+export default function Editor({ contenu, onChange, onNavigate }) {
   const [mathEdition, setMathEdition] = useState(null);
   const [titreActif, setTitreActif] = useState(0);
   const [rechercheOuverte, setRechercheOuverte] = useState(false);
@@ -112,9 +112,9 @@ export default function Editor({ contenu, onChange, onNavigate, chercher = false
     selector: ({ editor: e }) => (e ? listerTitres(e.state.doc) : []),
   });
 
-  // Section affichée : le dernier titre déjà passé en haut du volet (sous la barre collée)
+  // Section affichée : le dernier titre déjà passé en haut de la zone (sous la barre collée)
   useEffect(() => {
-    if (!editor || !sommaire) return undefined;
+    if (!editor) return undefined;
     const zone = trouverDefilement(editor.view.dom);
     if (!zone) return undefined;
     let image = 0;
@@ -139,7 +139,7 @@ export default function Editor({ contenu, onChange, onNavigate, chercher = false
       zone.removeEventListener('scroll', surDefile);
       window.removeEventListener('resize', surDefile);
     };
-  }, [editor, titres, sommaire]);
+  }, [editor, titres]);
 
   function allerAuTitre(pos) {
     editor.view.nodeDOM(pos)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -177,7 +177,6 @@ export default function Editor({ contenu, onChange, onNavigate, chercher = false
 
   // Ctrl+F (ou Cmd+F) ouvre la recherche dans la page, où que soit le curseur
   useEffect(() => {
-    if (!chercher) return undefined;
     const surTouche = (e) => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f') {
         e.preventDefault();
@@ -259,7 +258,7 @@ export default function Editor({ contenu, onChange, onNavigate, chercher = false
 
   return (
     <div className="editeur">
-      {sommaire && titres.length >= 2 && <Sommaire titres={titres} actif={titreActif} onAller={allerAuTitre} />}
+      {titres.length >= 2 && <Sommaire titres={titres} actif={titreActif} onAller={allerAuTitre} />}
       {rechercheOuverte && (
         <div className="barre-recherche">
           <input

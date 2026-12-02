@@ -1,4 +1,4 @@
-// Modèles des menus contextuels (le menu lui-même est natif : voir « menu:popup » dans main.js)
+// Contenu des menus contextuels (le menu lui-même est dessiné par menuContextuel, dans api.js)
 
 const formaterDate = (iso) => new Date(iso).toLocaleString('fr-CA', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -22,6 +22,7 @@ export function menuPage(page, { pageCopiee, rang = 0, nbFreres = 1 }) {
     { id: 'icone', label: "Changer l'icône…" },
     separateur,
     { id: 'sous-page', label: 'Ajouter une sous-page', enabled: !estBase },
+    { id: 'sous-base', label: 'Ajouter une base de données', enabled: !estBase },
     { id: 'a-cote', label: 'Ajouter une page à la suite' },
     separateur,
     { id: 'deplacer', label: 'Déplacer vers…' },
@@ -41,6 +42,7 @@ export function menuPage(page, { pageCopiee, rang = 0, nbFreres = 1 }) {
 export function menuSidebarVide({ pageCopiee }) {
   return [
     { id: 'nouvelle', label: 'Nouvelle page' },
+    { id: 'nouvelle-base', label: 'Nouvelle base de données' },
     { id: 'coller-racine', label: 'Coller à la racine', enabled: !!pageCopiee },
     separateur,
     { id: 'corbeille-ouvrir', label: 'Ouvrir la corbeille' },
@@ -48,7 +50,7 @@ export function menuSidebarVide({ pageCopiee }) {
 }
 
 // Transformations d'un bloc de texte (menu « Transformer en »)
-export const TRANSFORMATIONS = [
+const TRANSFORMATIONS = [
   { id: 'texte', label: 'Texte' },
   { id: 'h1', label: 'Titre 1' },
   { id: 'h2', label: 'Titre 2' },

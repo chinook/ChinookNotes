@@ -52,7 +52,7 @@ const norm = (s) => s.normalize('NFC').toLowerCase();
 // Un lien vers « 01_Main.md » doit retrouver « 01_Main_02.md » dans la même carte
 export function creerResolveurLiens(entrees) {
   const parNom = new Map(entrees.map((e) => [norm(e.nom), e]));
-  return function resoudre(href, depuis) {
+  return (href, depuis) => {
     let cible = href.split('#')[0];
     try { cible = decodeURIComponent(cible); } catch { /* garde tel quel */ }
     const base = norm(cible.split('/').pop());

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import logo from '../build/icon.png';
 
 const MENUS = [
-  { nom: 'Fichier', entrees: [{ label: 'Quitter', action: 'quitter' }] },
   {
     nom: 'Édition',
     entrees: [
@@ -17,21 +16,14 @@ const MENUS = [
     entrees: [
       { label: 'Recharger', action: 'recharger' },
       { label: 'Plein écran', action: 'plein-ecran' },
-      { label: 'Outils de développement', action: 'outils' },
     ],
   },
 ];
 
-// Barre du haut de la fenêtre : titre + menus aux couleurs du thème.
-// Les boutons réduire / agrandir / fermer sont ceux de Windows (colorés par le processus principal).
-export default function BarreTitre({ theme, vueActive, onVue }) {
+// Barre du haut : menus, puis le calendrier et le Gantt de l'équipe
+export default function BarreTitre({ vueActive, onVue }) {
   const [ouvert, setOuvert] = useState(null);
   const racine = useRef(null);
-
-  useEffect(() => {
-    document.documentElement.dataset.plateforme = window.api.plateforme;
-    window.api.themeFenetre(theme);
-  }, [theme]);
 
   useEffect(() => {
     if (ouvert === null) return undefined;
@@ -46,9 +38,6 @@ export default function BarreTitre({ theme, vueActive, onVue }) {
     setOuvert(null);
     window.api.actionFenetre(action);
   }
-
-  // Mac : barre de titre et menu natifs
-  if (window.api.plateforme === 'darwin') return null;
 
   return (
     <div className="barre-titre" ref={racine}>
@@ -74,7 +63,7 @@ export default function BarreTitre({ theme, vueActive, onVue }) {
           <div key={vue} className="barre-menu">
             <button
               className={vueActive === vue ? 'actif' : ''}
-              onClick={() => { setOuvert(null); onVue?.(vue); }}
+              onClick={() => { setOuvert(null); onVue(vue); }}
               title={vue === 'calendrier' ? "Ouvrir le calendrier de l'équipe" : "Ouvrir l'échéancier (Gantt) de l'équipe"}
             >{nom}</button>
           </div>

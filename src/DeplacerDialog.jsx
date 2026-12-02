@@ -8,7 +8,7 @@ export default function DeplacerDialog({ arbre, page, onChoisir, onFermer }) {
   // La page elle-même, ses sous-pages et les bases (qui n'accueillent que leurs lignes) sont exclues
   const lignes = useMemo(() => {
     const res = [];
-    const parcourir = (liste, niveau, parentValide) => {
+    const parcourir = (liste, niveau) => {
       for (const p of liste) {
         if (p.id === page.id) continue;
         if (p.type !== 'base') res.push({ page: p, niveau });

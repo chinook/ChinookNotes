@@ -22,7 +22,7 @@ function typeDe(valeurs, nbLignes) {
   return 'texte';
 }
 
-function optionsDe(valeurs, nomColonne) {
+function optionsDe(valeurs) {
   const noms = [...new Set(valeurs)];
   const connus = noms.every((n) => ORDRE_STATUTS.includes(minuscule(n)));
   noms.sort((a, b) => (connus
@@ -42,7 +42,7 @@ export function schemaDepuisCsv({ colonnes, lignes }, colonneTitre) {
   const defs = colonnes.filter((c) => c !== colonneTitre).map((nom) => {
     const valeurs = lignes.map((l) => l[nom]).filter((v) => v !== '');
     const type = typeDe(valeurs, lignes.length);
-    return { id: nouvelId(), nom, type, ...(type === 'select' ? { options: optionsDe(valeurs, nom) } : {}) };
+    return { id: nouvelId(), nom, type, ...(type === 'select' ? { options: optionsDe(valeurs) } : {}) };
   });
 
   // Tri par défaut : une colonne « Statut » sert au Kanban, une colonne numérotée (difficulté) au tri

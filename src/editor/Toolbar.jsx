@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { MOD } from '../plateforme.js';
 import { alignementActif, IconeAlignement, OPTIONS_ALIGNEMENT } from './alignement.jsx';
 
-function Bouton({ editor, titre, actif, onClick, children, desactive }) {
+function Bouton({ titre, actif, onClick, children, desactive }) {
   return (
     <button
       type="button"

@@ -8,26 +8,19 @@ import Reglages from './Reglages.jsx';
 import Profil from './Profil.jsx';
 import Corbeille from './Corbeille.jsx';
 import DeplacerDialog from './DeplacerDialog.jsx';
-import ApercuPage from './ApercuPage.jsx';
 import EmojiPicker from './emoji/EmojiPicker.jsx';
-import SelecteurModele from './modeles/SelecteurModele.jsx';
 import { EmojisContext } from './emoji/Icone.jsx';
-import { MODELES_BASES, instancier } from './modeles/integres.js';
+import { BASES_EQUIPE } from './base/basesEquipe.js';
+import { schemaVide } from './base/types.js';
 import { importerLot } from './import/importer.js';
 import { menuPage, menuSidebarVide } from './menus.js';
 import { POLICES } from './polices.js';
 import { PagesContext } from './pagesContext.js';
 import { actionCorbeille, actionCreation, actionModification, annuler, annulerSiDerniere, enregistrer, refaire, retirer } from './historiqueActions.js';
-import Volets from './Volets.jsx';
-import Permissions from './Permissions.jsx';
-import { peutGererMembres } from './permissions.js';
 import BarreTitre from './BarreTitre.jsx';
 import { EST_MAC, MOD } from './plateforme.js';
-import { MAX_VOLETS, majTailles, nouveauVolet, remplacerVolet, retirerVolet, scinder, trouverVolet, volets } from './volets.js';
 
 const LARGEUR_SIDEBAR_DEFAUT = 220;
-const ZOOM_MIN = 0.5;
-const ZOOM_MAX = 2.5;
 
 // Les lignes d'une base de données sont des pages enfants, mais elles restent hors de la sidebar
 function construireArbre(pages) {
@@ -45,107 +38,34 @@ function construireArbre(pages) {
 
 export default function App() {
   const [pages, setPages] = useState([]);
-  const [disposition, setDisposition] = useState(() => nouveauVolet(null)); // arbre des volets (voir volets.js)
-  const [voletActifId, setVoletActifId] = useState(null);                    // null : le premier volet
+  const [courante, setCourante] = useState(null);           // id de la page affichée
   const [ouverts, setOuverts] = useState(() => new Set());
   const [importEtat, setImportEtat] = useState(null);
   const [rechercheOuverte, setRechercheOuverte] = useState(false);
   const [exportId, setExportId] = useState(null);
-  const [selecteurOuvert, setSelecteurOuvert] = useState(false);
   const [reglages, setReglages] = useState(null);          // null tant qu'ils ne sont pas chargés
   const [reglagesOuverts, setReglagesOuverts] = useState(false);
   const [profilOuvert, setProfilOuvert] = useState(false);
   const [corbeilleOuverte, setCorbeilleOuverte] = useState(false);
-  const [permissionsOuvertes, setPermissionsOuvertes] = useState(false);  const [emojis, setEmojis] = useState({});
+  const [emojis, setEmojis] = useState({});
   const [toast, setToast] = useState(null);                // { id, message, action: { label, fn } }
   const [renommageId, setRenommageId] = useState(null);
   const [iconePageId, setIconePageId] = useState(null);    // page dont on change l'icône (clic droit)
   const [deplacerId, setDeplacerId] = useState(null);      // page à déplacer (clic droit)
-  const [apercuId, setApercuId] = useState(null);          // ligne de base affichée dans le volet de droite
   const [pageCopiee, setPageCopiee] = useState(null);      // id de la page mise de côté par « Copier »
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'clair');
   const [police, setPolice] = useState(() => localStorage.getItem('police') || 'sora');
   const [versionVues, setVersionVues] = useState(0);     // change après un annuler / refaire : les pages ouvertes se rechargent
   const [sidebarCachee, setSidebarCachee] = useState(() => localStorage.getItem('sidebarCachee') === '1');
-  const [zoom, setZoom] = useState(1);
-  const [zoomAffiche, setZoomAffiche] = useState(null);    // petit indicateur « Zoom : 110 % »
   const [largeurSidebar, setLargeurSidebar] = useState(LARGEUR_SIDEBAR_DEFAUT);
   const [apercuLargeur, setApercuLargeur] = useState(undefined); // pourcentage testé avec la glissière (undefined : aucun)
   const [historique, setHistorique] = useState({ pile: [], index: -1 });
   const dernierNav = useRef(0);
 
-  // ---------- Volets : plusieurs pages côte à côte. « courante » est la page du volet actif,
-  // donc la navigation (choisir, historique, corbeille…) agit sur le volet où se trouve l'utilisateur.
-  const dispositionRef = useRef(disposition);
-  const voletActifRef = useRef(null);
-  const actifId = trouverVolet(disposition, voletActifId) ? voletActifId : volets(disposition)[0].id;
-  voletActifRef.current = actifId;
-  const courante = trouverVolet(disposition, actifId)?.pageId ?? null;
-
-  // Le ref est mis à jour tout de suite : plusieurs changements dans le même événement partent de la bonne disposition
-  const majDisposition = useCallback((arbre) => {
-    dispositionRef.current = arbre;
-    setDisposition(arbre);
-  }, []);
-
-  const activerVolet = useCallback((id) => {
-    if (voletActifRef.current === id) return;
-    voletActifRef.current = id;
-    setVoletActifId(id);
-    setApercuId(null);
-  }, []);
-
-  // Affiche une page dans le volet actif ; si elle est déjà ouverte dans un autre volet, on passe à celui-là
-  const setCourante = useCallback((valeur) => {
-    const d = dispositionRef.current;
-    const actif = trouverVolet(d, voletActifRef.current) ?? volets(d)[0];
-    const pageId = typeof valeur === 'function' ? valeur(actif.pageId) : valeur;
-    const ailleurs = pageId != null ? volets(d).find((v) => v.pageId === pageId && v.id !== actif.id) : null;
-    if (ailleurs) { activerVolet(ailleurs.id); return; }
-    if (pageId !== actif.pageId) majDisposition(remplacerVolet(d, actif.id, (v) => ({ ...v, pageId })));
-  }, [activerVolet, majDisposition]);
-
-  function fermerVolet(id) {
-    const apres = retirerVolet(dispositionRef.current, id);
-    if (!apres) return;
-    majDisposition(apres);
-    if (voletActifRef.current === id) activerVolet(volets(apres)[0].id);
-  }
-
-  // Page glissée depuis la barre latérale : près d'un bord, elle coupe le volet ; au milieu, elle le remplace
-  function deposerPage(voletId, zone, pageId) {
-    if (!pagesRef.current.some((p) => p.id === pageId)) return;
-    const d = dispositionRef.current;
-    const dejaOuverte = volets(d).find((v) => v.pageId === pageId);
-    if (zone === 'centre') {
-      activerVolet(dejaOuverte && dejaOuverte.id !== voletId ? dejaOuverte.id : voletId);
-      choisir(pageId);
-      return;
-    }
-    if (dejaOuverte) { activerVolet(dejaOuverte.id); return; }
-    if (volets(d).length >= MAX_VOLETS) {
-      setToast({ id: Date.now(), message: `${MAX_VOLETS} volets au maximum : ferme-en un avant d'en ouvrir un autre` });
-      return;
-    }
-    const nouveau = nouveauVolet(pageId);
-    majDisposition(scinder(d, voletId, zone, nouveau));
-    activerVolet(nouveau.id);
-    choisir(pageId);
-  }
-
-  // Une page supprimée ou mise à la corbeille depuis ailleurs ferme son volet
+  // Page supprimée ou mise à la corbeille depuis ailleurs : on affiche la première page
   useEffect(() => {
-    if (pages.length === 0) return;
-    const orphelins = volets(dispositionRef.current).filter((v) => v.pageId != null && !pages.some((p) => p.id === v.pageId));
-    if (orphelins.length === 0) return;
-    let arbre = dispositionRef.current;
-    for (const o of orphelins) {
-      const sans = volets(arbre).length > 1 ? retirerVolet(arbre, o.id) : null;
-      arbre = sans ?? remplacerVolet(arbre, o.id, (v) => ({ ...v, pageId: pages[0].id }));
-    }
-    majDisposition(arbre);
-    if (!trouverVolet(arbre, voletActifRef.current)) activerVolet(volets(arbre)[0].id);
-  }, [pages, majDisposition, activerVolet]);
+    if (pages.length > 0 && courante != null && !pages.some((p) => p.id === courante)) setCourante(pages[0].id);
+  }, [pages, courante]);
 
   // Échap ferme la fenêtre ouverte par-dessus l'application (la plus récente s'il y en a plusieurs).
   // Les fenêtres se ferment au clic sur leur fond : on déclenche ce clic. Bienvenue n'a pas de fermeture, elle reste.
@@ -232,7 +152,6 @@ export default function App() {
     window.api.lireReglages().then((r) => {
       setReglages(r);
       if (r.largeurSidebar) setLargeurSidebar(Math.max(220, Number(r.largeurSidebar)));
-      if (r.zoom) { const z = Number(r.zoom); setZoom(z); window.api.definirZoom(z); }
     });
     chargerEmojis();
   }, [recharger, chargerEmojis]);
@@ -292,9 +211,9 @@ export default function App() {
     return res;
   }
 
-  // Le contenu d'un volet : la page, ou l'invitation à en créer une quand il n'y en a aucune
-  function rendrePage(volet, actif) {
-    const meta = pages.find((p) => p.id === volet.pageId);
+  // La page affichée, ou l'invitation à en créer une quand il n'y en a aucune
+  function rendrePage() {
+    const meta = pageCourante;
     if (!meta) {
       return (
         <div className="vide">
@@ -307,7 +226,6 @@ export default function App() {
       <PageView
         key={`${meta.id}:${versionVues}`}
         id={meta.id}
-        actif={actif}
         chemin={cheminDe(meta)}
         onSelect={choisir}
         onChange={recharger}
@@ -323,7 +241,6 @@ export default function App() {
         onAvance={() => naviguer('avance')}
         peutRetour={peutRetour}
         peutAvance={peutAvance}
-        onApercuLigne={setApercuId}
       />
     );
   }
@@ -341,41 +258,6 @@ export default function App() {
     await enregistrerReglages(valeurs);
     setProfilOuvert(false);
   }
-
-  // ---------- Zoom de toute l'interface : Ctrl + molette
-  const zoomRef = useRef(1);
-  zoomRef.current = zoom;
-  const minuterieZoom = useRef(null);
-
-  const appliquerZoom = useCallback((valeur) => {
-    const z = Math.round(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, valeur)) * 100) / 100;
-    setZoom(z);
-    window.api.definirZoom(z);
-    setZoomAffiche(Math.round(z * 100));
-    clearTimeout(minuterieZoom.current);
-    minuterieZoom.current = setTimeout(() => {
-      setZoomAffiche(null);
-      window.api.ecrireReglage('zoom', z).then((r) => setReglages(r));
-    }, 900);
-  }, []);
-
-  useEffect(() => {
-    const molette = (e) => {
-      if (!(e.ctrlKey || (EST_MAC && e.metaKey))) return;
-      e.preventDefault();
-      appliquerZoom(zoomRef.current + (e.deltaY < 0 ? 0.1 : -0.1));
-    };
-    const clavier = (e) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-      if (e.key === '0') { e.preventDefault(); appliquerZoom(1); }
-      // Ctrl + « + » (ou « = », sans Maj sur un clavier QWERTY) agrandit, Ctrl + « - » réduit
-      else if (e.key === '+' || e.key === '=') { e.preventDefault(); appliquerZoom(zoomRef.current + 0.1); }
-      else if (e.key === '-' || e.key === '_') { e.preventDefault(); appliquerZoom(zoomRef.current - 0.1); }
-    };
-    window.addEventListener('wheel', molette, { passive: false });
-    window.addEventListener('keydown', clavier);
-    return () => { window.removeEventListener('wheel', molette); window.removeEventListener('keydown', clavier); };
-  }, [appliquerZoom]);
 
   // ---------- Historique : boutons précédent / suivant de la souris, Alt + flèches
 
@@ -397,7 +279,7 @@ export default function App() {
   pagesRef.current = pages;
 
   useEffect(() => {
-    // le système (Windows) et le navigateur peuvent annoncer le même appui : on n'en garde qu'un
+    // un même appui peut arriver deux fois : on n'en garde qu'un
     const unSeul = (sens) => {
       const t = Date.now();
       if (t - dernierNav.current < 350) return;
@@ -417,7 +299,6 @@ export default function App() {
     };
     window.addEventListener('mouseup', souris);
     window.addEventListener('keydown', clavier);
-    window.api.surNavigation(unSeul);
     return () => { window.removeEventListener('mouseup', souris); window.removeEventListener('keydown', clavier); };
   }, [naviguer]);
 
@@ -431,28 +312,17 @@ export default function App() {
     choisir(page.id);
   }
 
-  async function creerDepuisModele(modele, parentId) {
-    let page;
-    if (modele.base) {
-      page = await window.api.creerBase(parentId, modele.base.titrePage, modele.icone, JSON.stringify(modele.base.schema()));
-    } else {
-      const { titre, icone, couverture, contenu } = instancier(modele);
-      page = await window.api.creerPage(parentId, titre);
-      await window.api.modifierPage(page.id, { icone, couverture, contenu });
-    }
-    setSelecteurOuvert(false);
-    enregistrer(actionCreation(page.id, 'nouvelle page'));
+  async function creerBaseDonnees(parentId) {
+    const page = await window.api.creerBase(parentId, 'Nouvelle base de données', '🗃️', JSON.stringify(schemaVide()));
+    enregistrer(actionCreation(page.id, 'nouvelle base de données'));
     await recharger();
     if (parentId != null) setOuverts((o) => new Set(o).add(parentId));
     choisir(page.id);
   }
 
   // Calendrier et Gantt de l'équipe : une base unique chacun, ouverte depuis la barre du haut (créée au premier clic)
-  const VUES_EQUIPE = { calendrier: { cle: 'pageCalendrier', modele: 'base-calendrier' }, gantt: { cle: 'pageGantt', modele: 'base-gantt' } };
-
   function baseDeVue(vue) {
-    const { cle } = VUES_EQUIPE[vue];
-    const enregistree = pages.find((p) => String(p.id) === String(reglages?.[cle]) && p.type === 'base');
+    const enregistree = pages.find((p) => String(p.id) === String(reglages?.[BASES_EQUIPE[vue].cle]) && p.type === 'base');
     if (enregistree) return enregistree;
     return pages.find((p) => {
       if (p.type !== 'base') return false;
@@ -461,15 +331,14 @@ export default function App() {
   }
 
   async function ouvrirVueEquipe(vue) {
-    const { cle, modele: modeleId } = VUES_EQUIPE[vue];
+    const modele = BASES_EQUIPE[vue];
     let page = baseDeVue(vue);
     if (!page) {
-      const modele = MODELES_BASES.find((m) => m.id === modeleId);
-      page = await window.api.creerBase(null, modele.base.titrePage, modele.icone, JSON.stringify(modele.base.schema()));
+      page = await window.api.creerBase(null, modele.titre, modele.icone, JSON.stringify(modele.schema()));
       enregistrer(actionCreation(page.id, 'nouvelle page'));
       await recharger();
     }
-    if (String(reglages?.[cle]) !== String(page.id)) setReglages(await window.api.ecrireReglage(cle, String(page.id)));
+    if (String(reglages?.[modele.cle]) !== String(page.id)) setReglages(await window.api.ecrireReglage(modele.cle, String(page.id)));
     choisir(page.id);
   }
 
@@ -570,6 +439,7 @@ export default function App() {
     else if (choix === 'renommer') setRenommageId(page.id);
     else if (choix === 'icone') setIconePageId(page.id);
     else if (choix === 'sous-page') creer(page.id);
+    else if (choix === 'sous-base') creerBaseDonnees(page.id);
     else if (choix === 'a-cote') creerACote(page);
     else if (choix === 'deplacer') setDeplacerId(page.id);
     else if (choix === 'monter') decaler(page, -1);
@@ -586,6 +456,7 @@ export default function App() {
   async function ouvrirMenuSidebarVide() {
     const choix = await window.api.menuContextuel(menuSidebarVide({ pageCopiee }));
     if (choix === 'nouvelle') creer(null);
+    else if (choix === 'nouvelle-base') creerBaseDonnees(null);
     else if (choix === 'coller-racine') dupliquer(pageCopiee, null);
     else if (choix === 'corbeille-ouvrir') setCorbeilleOuverte(true);
   }
@@ -593,7 +464,6 @@ export default function App() {
   // Affiche la page, déplie ses parents dans la sidebar et l'ajoute à l'historique
   function choisir(id, { historique: garder = true } = {}) {
     setCourante(id);
-    setApercuId(null);
     if (garder) {
       setHistorique((h) => {
         if (h.pile[h.index] === id) return h;
@@ -659,9 +529,6 @@ export default function App() {
 
   // Premier lancement : on demande son nom à l'utilisateur (pour « Dernière modification par … »)
   const demanderNom = reglages && !reglages.auteur && !reglages.auteurDemande;
-  // Rôle de l'utilisateur : simulé tant qu'il n'y a pas de serveur. Sans réglage, on est propriétaire de ses propres notes.
-  const role = reglages?.roleSimule || 'proprietaire';
-  const aucunServeur = () => setToast({ id: Date.now(), message: "Aucun serveur n'est connecté : rien n'a été modifié" });
   const pagePourIcone = pages.find((p) => p.id === iconePageId);
   const pagePourDeplacer = pages.find((p) => p.id === deplacerId);
 
@@ -669,7 +536,6 @@ export default function App() {
     <EmojisContext.Provider value={emojis}>
     <PagesContext.Provider value={pagesParId}>
     <BarreTitre
-      theme={theme}
       vueActive={['calendrier', 'gantt'].find((v) => baseDeVue(v)?.id === courante) ?? null}
       onVue={ouvrirVueEquipe}
     />
@@ -707,42 +573,13 @@ export default function App() {
         }}
       />}
       <main className="contenu">
-        <Volets
-          disposition={disposition}
-          actifId={actifId}
-          rendre={rendrePage}
-          onActiver={activerVolet}
-          onFermer={fermerVolet}
-          onDepot={deposerPage}
-          onTailles={(id, tailles) => majDisposition(majTailles(dispositionRef.current, id, tailles))}
-        />
+        <div className="contenu-corps">{rendrePage()}</div>
       </main>
-      {apercuId != null && pages.some((p) => p.id === apercuId) && (
-        <ApercuPage
-          key={`${apercuId}:${versionVues}`}
-          id={apercuId}
-          pages={pages}
-          largeur={Number(reglages?.largeurApercu) || 520}
-          onLargeurFin={(px) => enregistrerReglages({ largeurApercu: Math.round(px) })}
-          onChange={recharger}
-          onEmojisChange={chargerEmojis}
-          onOuvrirPage={(id) => { setApercuId(null); choisir(id); }}
-          onFermer={() => setApercuId(null)}
-        />
-      )}
       {rechercheOuverte && (
         <Recherche
           pages={pages}
           onFermer={() => setRechercheOuverte(false)}
           onChoisir={(id) => { setRechercheOuverte(false); choisir(id); }}
-        />
-      )}
-      {selecteurOuvert && (
-        <SelecteurModele
-          pageCourante={pageCourante && pageCourante.type !== 'base' && !pages.some((p) => p.id === pageCourante.parent_id && p.type === 'base') ? { id: pageCourante.id, titre: pageCourante.titre } : null}
-          parentInitial={null}
-          onChoisir={creerDepuisModele}
-          onFermer={() => setSelecteurOuvert(false)}
         />
       )}
       {exportId != null && <ExportDialog pages={pages} pageId={exportId} onFermer={() => setExportId(null)} />}
@@ -759,29 +596,12 @@ export default function App() {
           theme={theme}
           police={police}
           onPolice={setPolice}
-          zoom={zoom}
           onTheme={() => setTheme(theme === 'clair' ? 'sombre' : 'clair')}
-          onZoomInitial={() => appliquerZoom(1)}
           onLargeurSidebarInitiale={() => { setLargeurSidebar(LARGEUR_SIDEBAR_DEFAUT); enregistrerReglages({ largeurSidebar: null }); }}
           onImporter={importer}
-          onExporterTout={() => setExportId('tout')}          onCorbeille={() => setCorbeilleOuverte(true)}
-          onModeles={() => setSelecteurOuvert(true)}
-          role={role}
-          onRole={(r) => enregistrerReglages({ roleSimule: r })}
-          onPermissions={() => setPermissionsOuvertes(true)}
+          onExporterTout={() => setExportId('tout')}
+          onCorbeille={() => setCorbeilleOuverte(true)}
           onFermer={() => setReglagesOuverts(false)}
-        />
-      )}
-      {permissionsOuvertes && peutGererMembres(role) && (
-        <Permissions
-          moi={role}
-          membres={[]}
-          serveurConnecte={false}
-          roleParDefaut={reglages?.roleParDefaut || 'lecteur'}
-          onRoleParDefaut={(r) => enregistrerReglages({ roleParDefaut: r })}
-          onChangerRole={aucunServeur}
-          onRetirer={aucunServeur}
-          onFermer={() => setPermissionsOuvertes(false)}
         />
       )}
       {profilOuvert && reglages && (
@@ -815,7 +635,6 @@ export default function App() {
           onFermer={() => setDeplacerId(null)}
         />
       )}
-      {zoomAffiche != null && <div className="zoom-indicateur">Zoom : {zoomAffiche} %</div>}
       {toast && (
         <div className="toast" key={toast.id}>
           <span>{toast.message}</span>

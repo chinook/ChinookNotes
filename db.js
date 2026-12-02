@@ -1,11 +1,8 @@
-const { app } = require('electron');
-const path = require('path');
 const Database = require('better-sqlite3');
 
 let db;
 
-function ouvrirBase() {
-    const chemin = path.join(app.getPath('userData'), 'notes.db');
+function ouvrirBase(chemin) {
     db = new Database(chemin);
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
@@ -27,14 +24,6 @@ function ouvrirBase() {
 
         CREATE INDEX IF NOT EXISTS idx_pages_parent ON pages(parent_id, position);
 
-        CREATE TABLE IF NOT EXISTS modeles (
-            id         INTEGER PRIMARY KEY AUTOINCREMENT,
-            nom        TEXT NOT NULL,
-            icone      TEXT,
-            couverture TEXT,
-            contenu    TEXT NOT NULL DEFAULT '',
-            cree_le    TEXT NOT NULL
-        );
     `);
 
     // Colonnes ajoutées après la première version : bases déjà créées
@@ -192,12 +181,6 @@ function creerBase(parentId, titre, icone, schema) {
     const page = creerPage(parentId, titre, icone);
     db.prepare("UPDATE pages SET type = 'base', schema = ? WHERE id = ?").run(schema, page.id);
     return lirePage(page.id);
-}
-
-// Une page encore vide devient une base (calendrier, Gantt…) sans changer de place dans l'arborescence
-function convertirEnBase(id, schema) {
-    db.prepare("UPDATE pages SET type = 'base', schema = ?, modifie_le = ? WHERE id = ? AND type = 'page'").run(schema, maintenant(), id);
-    return lirePage(id);
 }
 
 const CHAMPS_MODIFIABLES = ['titre', 'icone', 'couverture', 'contenu', 'favori', 'schema', 'proprietes'];
@@ -408,22 +391,6 @@ function supprimerEmoji(id) {
     db.prepare('DELETE FROM emojis WHERE id = ?').run(id);
 }
 
-// Modèles de pages créés par l'utilisateur (les modèles intégrés vivent dans l'interface)
-function listeModeles() {
-    return db.prepare('SELECT id, nom, icone, couverture, contenu FROM modeles ORDER BY nom COLLATE NOCASE').all();
-}
-
-function creerModele({ nom, icone, couverture, contenu }) {
-    const info = db.prepare(`
-        INSERT INTO modeles (nom, icone, couverture, contenu, cree_le) VALUES (?, ?, ?, ?, ?)
-    `).run(nom, icone ?? null, couverture ?? null, contenu ?? '', maintenant());
-    return db.prepare('SELECT id, nom, icone, couverture, contenu FROM modeles WHERE id = ?').get(info.lastInsertRowid);
-}
-
-function supprimerModele(id) {
-    db.prepare('DELETE FROM modeles WHERE id = ?').run(id);
-}
-
 module.exports = {
     ouvrirBase,
     listePages,
@@ -432,12 +399,10 @@ module.exports = {
     rechercher,
     creerPage,
     creerBase,
-    convertirEnBase,
     modifierPage,
     deplacerPage,
     supprimerPage,
     importerPages,
-    reglage,
     ecrireReglage,
     tousReglages,
     mettreALaCorbeille,
@@ -449,7 +414,4 @@ module.exports = {
     listeEmojis,
     creerEmoji,
     supprimerEmoji,
-    listeModeles,
-    creerModele,
-    supprimerModele,
 };

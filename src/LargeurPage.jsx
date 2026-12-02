@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-export const LARGEUR_MIN = 30;
-export const LARGEUR_MAX = 100;
+const LARGEUR_MIN = 30;
+const LARGEUR_MAX = 100;
 
 // Bouton du haut de page : une glissière règle la largeur du contenu (en % de la zone d'affichage),
 // l'aperçu est en direct, « Appliquer » enregistre pour toutes les pages.
@@ -14,7 +14,7 @@ export default function LargeurPage({ enregistree, onApercu, onAppliquer }) {
   function ouvrir() {
     // sans réglage enregistré, on part de la largeur réellement affichée
     if (enregistree == null) {
-      const page = zone.current?.closest('.page'); // la page de ce volet, pas la première de l'écran
+      const page = zone.current?.closest('.page'); // la page affichée
       const corps = page?.querySelector('.page-corps');
       if (corps && page) setValeur(Math.max(LARGEUR_MIN, Math.min(LARGEUR_MAX, Math.round((corps.offsetWidth / page.offsetWidth) * 100))));
     } else {

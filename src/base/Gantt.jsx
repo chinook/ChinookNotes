@@ -3,7 +3,7 @@ import {
   JOURS_COURTS, MOIS, aujourdhui, couleurLigne, dateDe, intervalle, jourSemaine, premierDuMois, texteCourt, valeursIntervalle,
 } from './dates.js';
 
-export const ECHELLES = [
+const ECHELLES = [
   { id: 'jour', nom: 'Jours', px: 34, duree: 1 },
   { id: 'semaine', nom: 'Semaines', px: 14, duree: 7 },
   { id: 'mois', nom: 'Mois', px: 5, duree: 14 },

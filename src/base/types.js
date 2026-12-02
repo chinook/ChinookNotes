@@ -88,7 +88,7 @@ function cleTri(col, v) {
 }
 
 // sens : 1 croissant, -1 décroissant. Les valeurs vides restent toujours en dernier, dans les deux sens.
-export function comparer(col, a, b, sens = 1) {
+function comparer(col, a, b, sens = 1) {
   const x = cleTri(col, a);
   const y = cleTri(col, b);
   const xVide = x === null || x === -1;
@@ -208,7 +208,7 @@ function evaluerRegle(ligne, regle, schema) {
   }
 }
 
-export function appliquerFiltres(lignes, schema) {
+function appliquerFiltres(lignes, schema) {
   const regles = (schema.filtres?.regles || []).filter(regleComplete);
   if (regles.length === 0) return lignes;
   const ou = schema.filtres.logique === 'ou';
@@ -218,7 +218,7 @@ export function appliquerFiltres(lignes, schema) {
 export const nbFiltres = (schema) => (schema.filtres?.regles || []).filter(regleComplete).length;
 
 // Texte lisible d'une valeur pour un export CSV
-export function valeurCsv(col, v) {
+function valeurCsv(col, v) {
   return col.type === 'case' ? (v ? 'oui' : 'non') : texteValeur(col, v);
 }
 

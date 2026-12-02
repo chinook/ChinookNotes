@@ -7,12 +7,12 @@ import { reglagesDates } from './dates.js';
 import ColonneDialog from './ColonneDialog.jsx';
 import Filtres from './Filtres.jsx';
 import ColonnesVisibles from './ColonnesVisibles.jsx';
-import { COLONNE_NOM, TYPES, lireProprietes, lireSchema, lignesAffichees, nouvelId, versCsv } from './types.js';
+import { TYPES, lireProprietes, lireSchema, lignesAffichees, nouvelId, versCsv } from './types.js';
 import { actionCorbeille, actionCreation, actionModification, enregistrer } from '../historiqueActions.js';
 
 // base : la page de type « base » ; lignes : ses pages enfants ; onChange : recharger la liste des pages
-// onOuvrir : ouvrir une ligne en pleine page ; onApercu : l'ouvrir dans le volet de droite
-export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu }) {
+// onOuvrir : ouvrir une ligne (chaque ligne est une page)
+export default function BaseView({ base, lignes, onChange, onOuvrir }) {
   const schema = lireSchema(base.schema);
   const [filtre, setFiltre] = useState('');
   const [voirMasquees, setVoirMasquees] = useState(false);
@@ -29,7 +29,7 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
   const afficherMessage = (texte) => { setMessage(texte); setTimeout(() => setMessage(null), 3500); };
 
   const actions = {
-    ouvrir: (id) => (onApercu ? onApercu(id) : onOuvrir(id)),
+    ouvrir: onOuvrir,
     ouvrirPleine: onOuvrir,
     // Tri, filtres, colonnes, vue : tout le schéma est un seul JSON, donc annuler remet l'ancien
     async majSchema(s) {
@@ -116,8 +116,7 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
       const modele = [];
       if (ligne) {
         modele.push(
-          { id: 'ouvrir', label: 'Ouvrir dans le volet' },
-          { id: 'pleine', label: 'Ouvrir en pleine page' },
+          { id: 'ouvrir', label: 'Ouvrir' },
           { id: 'dupliquer-ligne', label: 'Dupliquer la ligne' },
           ligne.masquee ? { id: 'afficher-ligne', label: 'Afficher la ligne' } : { id: 'masquer-ligne', label: 'Masquer la ligne' },
           { id: 'effacer', label: 'Effacer la cellule', enabled: !!colonne },
@@ -138,7 +137,6 @@ export default function BaseView({ base, lignes, onChange, onOuvrir, onApercu })
       }
       const choix = await window.api.menuContextuel(modele);
       if (choix === 'ouvrir') actions.ouvrir(ligne.id);
-      else if (choix === 'pleine') onOuvrir(ligne.id);
       else if (choix === 'dupliquer-ligne') actions.dupliquerLigne(ligne);
       else if (choix === 'masquer-ligne') actions.masquerLigne(ligne);
       else if (choix === 'afficher-ligne') actions.afficherLigne(ligne);

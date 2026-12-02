@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Editor from './editor/Editor.jsx';
 import CouverturePicker from './CouverturePicker.jsx';
-import SauverModele from './modeles/SauverModele.jsx';
 import { styleCouverture } from './couverture.js';
 import BaseView from './base/BaseView.jsx';
 import ProprietesLigne from './base/ProprietesLigne.jsx';
@@ -12,10 +11,9 @@ import LargeurPage from './LargeurPage.jsx';
 
 const DELAI_SAUVEGARDE = 500;
 
-export default function PageView({ id, chemin, onSelect, onChange, onExporter, meta, lignes, baseParente, largeurEnregistree, onApercuLargeur, onAppliquerLargeur, onEmojisChange, onRetour, onAvance, peutRetour, peutAvance, onApercuLigne, apercu = false, actif = true }) {
+export default function PageView({ id, chemin, onSelect, onChange, onExporter, meta, lignes, baseParente, largeurEnregistree, onApercuLargeur, onAppliquerLargeur, onEmojisChange, onRetour, onAvance, peutRetour, peutAvance }) {
   const [page, setPage] = useState(null);
   const [couvertureOuverte, setCouvertureOuverte] = useState(false);
-  const [modeleOuvert, setModeleOuvert] = useState(false);
   const [emojiOuvert, setEmojiOuvert] = useState(false);
   const minuterie = useRef(null);
   const enAttente = useRef({});
@@ -47,7 +45,7 @@ export default function PageView({ id, chemin, onSelect, onChange, onExporter, m
     }, DELAI_SAUVEGARDE);
   }
 
-  // Le titre passe à la ligne : sa hauteur suit son contenu et sa largeur (volet, glissière de largeur…)
+  // Le titre passe à la ligne : sa hauteur suit son contenu et sa largeur (fenêtre, glissière de largeur…)
   const refTitre = useRef(null);
   useEffect(() => {
     const t = refTitre.current;
@@ -63,8 +61,7 @@ export default function PageView({ id, chemin, onSelect, onChange, onExporter, m
 
   return (
     <div className="page">
-      {!apercu && (
-        <nav className="ariane">
+      <nav className="ariane">
           <span className="ariane-gauche">
             <button className="nav-bouton" onClick={onRetour} disabled={!peutRetour} title="Page précédente (bouton « précédent » de la souris, Alt + ←)">‹</button>
             <button className="nav-bouton" onClick={onAvance} disabled={!peutAvance} title="Page suivante (bouton « suivant » de la souris, Alt + →)">›</button>
@@ -79,18 +76,16 @@ export default function PageView({ id, chemin, onSelect, onChange, onExporter, m
           </span>
           <span className="ariane-actions">
             <LargeurPage enregistree={largeurEnregistree} onApercu={onApercuLargeur} onAppliquer={onAppliquerLargeur} />
-            <button className="ariane-action" onClick={() => setModeleOuvert(true)} title="Utiliser cette page comme modèle">📋 Enregistrer comme modèle</button>
             <button className="ariane-action" onClick={onExporter} title="Exporter en Markdown, HTML ou PDF">⤓ Exporter</button>
           </span>
         </nav>
-      )}
       {page.couverture && (
         <div className="couverture" style={styleCouverture(page.couverture)}>
           <button onClick={() => setCouvertureOuverte(true)}>Changer la couverture</button>
           <button onClick={() => modifier({ couverture: null })}>Retirer</button>
         </div>
       )}
-      <div className={'page-corps' + (page.couverture ? ' avec-couverture' : '') + (meta.type === 'base' ? ' large' : '') + (apercu ? ' en-volet' : '')}>
+      <div className={'page-corps' + (page.couverture ? ' avec-couverture' : '') + (meta.type === 'base' ? ' large' : '')}>
         {!page.couverture && (
           <div className="ajout-couverture">
             <button onClick={() => setCouvertureOuverte(true)}>🖼 Ajouter une couverture</button>
@@ -109,13 +104,13 @@ export default function PageView({ id, chemin, onSelect, onChange, onExporter, m
           onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
         />
         {meta.type === 'base' ? (
-          <BaseView base={meta} lignes={lignes} onChange={onChange} onOuvrir={onSelect} onApercu={onApercuLigne} />
+          <BaseView base={meta} lignes={lignes} onChange={onChange} onOuvrir={onSelect} />
         ) : (
           <>
             {baseParente && (
               <ProprietesLigne base={baseParente} proprietes={page.proprietes} onChange={(proprietes) => modifier({ proprietes })} />
             )}
-            <Editor contenu={page.contenu} onChange={(contenu) => modifier({ contenu })} onNavigate={onSelect} chercher={!apercu && actif} sommaire={!apercu} />
+            <Editor contenu={page.contenu} onChange={(contenu) => modifier({ contenu })} onNavigate={onSelect} />
           </>
         )}
         {lignesModification(page).length > 0 && (
@@ -139,7 +134,6 @@ export default function PageView({ id, chemin, onSelect, onChange, onExporter, m
           onFermer={() => setCouvertureOuverte(false)}
         />
       )}
-      {modeleOuvert && <SauverModele pageId={id} titreInitial={page.titre} onFermer={() => setModeleOuvert(false)} />}
     </div>
   );
 }

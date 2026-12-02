@@ -78,10 +78,15 @@ export default function ExportDialog({ pages, pageId, onFermer }) {
 
         {etat.phase === 'termine' && (
           <>
-            <p>✓ {etat.fichiers} fichier(s) exporté(s).</p>
-            <p className="aide chemin">{etat.emplacement}</p>
+            {format === 'pdf' ? (
+              <p>✓ Dans la fenêtre d'impression, choisis « Enregistrer au format PDF ».</p>
+            ) : (
+              <>
+                <p>✓ {etat.fichiers} fichier(s) exporté(s).</p>
+                <p className="aide chemin">Dans ton dossier Téléchargements</p>
+              </>
+            )}
             <div className="dialogue-boutons">
-              <button onClick={() => window.api.afficherDansDossier(etat.emplacement)}>Afficher dans le dossier</button>
               <span style={{ flex: 1 }} />
               <button className="primaire" onClick={onFermer}>Fermer</button>
             </div>

@@ -128,7 +128,7 @@ export default function Table({ schema, lignes, actions }) {
                   }}
                   onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                 />
-                <button className="ligne-ouvrir" onClick={() => actions.ouvrir(l.id)} title="Ouvrir la page dans un volet à droite">↗ Ouvrir</button>
+                <button className="ligne-ouvrir" onClick={() => actions.ouvrir(l.id)} title="Ouvrir la page de cette ligne">↗ Ouvrir</button>
               </td>
               {visibles.map((c) => (
                 <td key={c.id} onContextMenu={(e) => { e.preventDefault(); actions.menu(l, c); }}>

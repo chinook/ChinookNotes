@@ -1,3 +1,4 @@
+import './api.js'; // en premier : fournit window.api
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles.css';
