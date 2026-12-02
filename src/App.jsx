@@ -12,7 +12,7 @@ import ApercuPage from './ApercuPage.jsx';
 import EmojiPicker from './emoji/EmojiPicker.jsx';
 import SelecteurModele from './modeles/SelecteurModele.jsx';
 import { EmojisContext } from './emoji/Icone.jsx';
-import { instancier } from './modeles/integres.js';
+import { MODELES_BASES, instancier } from './modeles/integres.js';
 import { importerLot } from './import/importer.js';
 import { menuPage, menuSidebarVide } from './menus.js';
 import { POLICES } from './polices.js';
@@ -324,7 +324,6 @@ export default function App() {
         peutRetour={peutRetour}
         peutAvance={peutAvance}
         onApercuLigne={setApercuId}
-        onModeles={() => setSelecteurOuvert(true)}
       />
     );
   }
@@ -445,6 +444,32 @@ export default function App() {
     enregistrer(actionCreation(page.id, 'nouvelle page'));
     await recharger();
     if (parentId != null) setOuverts((o) => new Set(o).add(parentId));
+    choisir(page.id);
+  }
+
+  // Calendrier et Gantt de l'équipe : une base unique chacun, ouverte depuis la barre du haut (créée au premier clic)
+  const VUES_EQUIPE = { calendrier: { cle: 'pageCalendrier', modele: 'base-calendrier' }, gantt: { cle: 'pageGantt', modele: 'base-gantt' } };
+
+  function baseDeVue(vue) {
+    const { cle } = VUES_EQUIPE[vue];
+    const enregistree = pages.find((p) => String(p.id) === String(reglages?.[cle]) && p.type === 'base');
+    if (enregistree) return enregistree;
+    return pages.find((p) => {
+      if (p.type !== 'base') return false;
+      try { return JSON.parse(p.schema || '{}').vue === vue; } catch { return false; }
+    }) ?? null;
+  }
+
+  async function ouvrirVueEquipe(vue) {
+    const { cle, modele: modeleId } = VUES_EQUIPE[vue];
+    let page = baseDeVue(vue);
+    if (!page) {
+      const modele = MODELES_BASES.find((m) => m.id === modeleId);
+      page = await window.api.creerBase(null, modele.base.titrePage, modele.icone, JSON.stringify(modele.base.schema()));
+      enregistrer(actionCreation(page.id, 'nouvelle page'));
+      await recharger();
+    }
+    if (String(reglages?.[cle]) !== String(page.id)) setReglages(await window.api.ecrireReglage(cle, String(page.id)));
     choisir(page.id);
   }
 
@@ -643,7 +668,11 @@ export default function App() {
   return (
     <EmojisContext.Provider value={emojis}>
     <PagesContext.Provider value={pagesParId}>
-    <BarreTitre theme={theme} />
+    <BarreTitre
+      theme={theme}
+      vueActive={['calendrier', 'gantt'].find((v) => baseDeVue(v)?.id === courante) ?? null}
+      onVue={ouvrirVueEquipe}
+    />
     <div className="app">
       {sidebarCachee && (
         <div className="rail">

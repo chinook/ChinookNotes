@@ -1170,7 +1170,3 @@ th.cible-colonne { box-shadow: inset 3px 0 0 var(--accent); }
 .cal-evt-texte { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Page neuve : raccourcis vers les bases (calendrier, Gantt…) */
-.commencer-avec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
-.commencer-avec button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--bordure); border-radius: 6px; color: var(--texte-doux); font-size: 13px; }
-.commencer-avec button:hover { background: var(--survol); color: var(--texte); }
-.commencer-avec .icone, .commencer-avec img { width: 16px; height: 16px; }

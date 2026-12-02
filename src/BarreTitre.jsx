@@ -24,7 +24,7 @@ const MENUS = [
 
 // Barre du haut de la fenêtre : titre + menus aux couleurs du thème.
 // Les boutons réduire / agrandir / fermer sont ceux de Windows (colorés par le processus principal).
-export default function BarreTitre({ theme }) {
+export default function BarreTitre({ theme, vueActive, onVue }) {
   const [ouvert, setOuvert] = useState(null);
   const racine = useRef(null);
 
@@ -68,6 +68,15 @@ export default function BarreTitre({ theme }) {
                 ))}
               </div>
             )}
+          </div>
+        ))}
+        {[['calendrier', '📅 Calendrier'], ['gantt', '📊 Gantt']].map(([vue, nom]) => (
+          <div key={vue} className="barre-menu">
+            <button
+              className={vueActive === vue ? 'actif' : ''}
+              onClick={() => { setOuvert(null); onVue?.(vue); }}
+              title={vue === 'calendrier' ? "Ouvrir le calendrier de l'équipe" : "Ouvrir l'échéancier (Gantt) de l'équipe"}
+            >{nom}</button>
           </div>
         ))}
       </nav>
